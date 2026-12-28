@@ -1,0 +1,57 @@
+
+[
+  {
+    "question": "What is the main objective of the BERT paper?",
+    "source": "resdemo1.pdf",
+    "page": 14,
+    "reference_answer": "BERT aims to pre-train deep bidirectional representations from unlabeled text by conditioning on both left and right context, which can then be fine-tuned for downstream NLP tasks."
+  },
+  {
+    "question": "How does masked language modeling enable bidirectional representations in BERT?",
+    "source": "resdemo1.pdf",
+    "page": 2,
+    "reference_answer": "Masked language modeling predicts masked input words using their surrounding context. This allows BERT to use both left and right context and learn deep bidirectional representations."
+  },
+  {
+    "question": "What masking strategy does BERT use for masked language modeling?",
+    "source": "resdemo1.pdf",
+    "page": 12,
+    "reference_answer": "BERT replaces selected tokens with the MASK token 80 percent of the time, a random token 10 percent of the time, and leaves them unchanged 10 percent of the time."
+  },
+  {
+    "question": "How sensitive is BERT fine-tuning to hyperparameter choices?",
+    "source": "resdemo1.pdf",
+    "page": 14,
+    "reference_answer": "BERT fine-tuning is less sensitive to hyperparameter choices on large datasets, while smaller datasets are more sensitive and may require an exhaustive search."
+  },
+  {
+    "question": "What is the main objective of the Transformer paper?",
+    "source": "resdemo.pdf",
+    "page": 1,
+    "reference_answer": "The paper proposes the Transformer, a network architecture based entirely on attention mechanisms that eliminates recurrence and convolutions and improves parallelization and training efficiency."
+  },
+  {
+    "question": "How many attention heads does the Transformer base model use?",
+    "source": "resdemo.pdf",
+    "page": 5,
+    "reference_answer": "The Transformer uses eight parallel attention heads in its multi-head attention layers."
+  },
+  {
+    "question": "Why does the Transformer use positional encodings?",
+    "source": "resdemo.pdf",
+    "page": 6,
+    "reference_answer": "Positional encodings provide information about token positions because the Transformer contains no recurrence or convolution to represent sequence order."
+  },
+  {
+    "question": "What datasets were used to train the Transformer for machine translation?",
+    "source": "resdemo.pdf",
+    "page": 1,
+    "reference_answer": "The Transformer was trained and evaluated on the WMT 2014 English-to-German and English-to-French machine translation tasks."
+  },
+  {
+    "question": "What BLEU scores did the Transformer big model achieve?",
+    "source": "resdemo.pdf",
+    "page": 8,
+    "reference_answer": "The Transformer big model achieved a BLEU score of 28.4 on English-to-German translation and 41.8 on English-to-French translation."
+  }
+]

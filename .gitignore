@@ -1,0 +1,10 @@
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.streamlit/secrets.toml
+*.pdf
+data/*
+!data/eval_example.json
+!data/.gitkeep

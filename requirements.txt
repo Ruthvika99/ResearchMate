@@ -1,0 +1,9 @@
+streamlit==1.69.0
+groq==1.7.0
+sentence-transformers==6.3.0
+faiss-cpu==1.16.1
+pypdf==6.21.4
+langchain-text-splitters==1.2.0
+python-dotenv==1.2.4
+numpy>=2.0
+rank-bm25
