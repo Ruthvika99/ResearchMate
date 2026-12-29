@@ -1,6 +1,8 @@
+
 """ResearchMate: Streamlit interface."""
 import hashlib
 import json
+import re
 
 import streamlit as st
 
@@ -35,7 +37,9 @@ def show_sources(hits):
         return
     with st.expander(f"Sources ({len(hits)} passages retrieved)"):
         for n, (chunk, score) in enumerate(hits, start=1):
-            st.markdown(f"**[S{n}]** {chunk.source}, page {chunk.page} · relevance {score:.2f}")
+            st.markdown(
+                f"**[S{n}]** {chunk.source}, page {chunk.page} · rank score {score:.3f}"
+            )
             st.text(chunk.text)
 
 
@@ -60,7 +64,11 @@ st.caption("Ask questions about research papers and check every answer against i
 
 with st.sidebar:
     st.header("Upload papers")
-    files = st.file_uploader(f"Up to {config.MAX_FILES} PDFs", type="pdf", accept_multiple_files=True)
+    files = st.file_uploader(
+        f"Up to {config.MAX_FILES} PDFs",
+        type="pdf",
+        accept_multiple_files=True
+    )
     if len(files) > config.MAX_FILES:
         st.warning(f"Only the first {config.MAX_FILES} files are used.")
         files = files[:config.MAX_FILES]
@@ -76,9 +84,12 @@ with st.sidebar:
 
     for problem in st.session_state.get("problems", []):
         st.error(problem)
+
     store = st.session_state.get("store")
+
     if store:
         st.success(f"{len(store.sources)} paper(s), {len(store.chunks)} chunks indexed")
+
     if st.button("Clear chat"):
         st.session_state.messages = []
 
@@ -106,7 +117,17 @@ with chat_tab:
         question = st.text_input("Ask a question about your papers")
         asked = st.form_submit_button("Ask")
 
-    if asked and question.strip():
+    vague = (
+        asked
+        and source is None
+        and len(store.sources) > 1
+        and bool(re.search(r"\bthis (paper|work)\b", question, re.I))
+    )
+
+    if vague:
+        st.warning("Please select which paper you mean.")
+
+    elif asked and question.strip():
         try:
             llm = get_llm()
             with st.spinner("Searching and answering..."):
@@ -131,13 +152,21 @@ with chat_tab:
             st.error(str(error))
 
 with compare_tab:
-    papers = st.multiselect("Choose papers", store.sources, max_selections=config.MAX_COMPARE_PAPERS)
+    papers = st.multiselect(
+        "Choose papers",
+        store.sources,
+        max_selections=config.MAX_COMPARE_PAPERS
+    )
+
     if st.button("Compare", disabled=len(papers) < 2):
         try:
             with st.spinner("Comparing..."):
-                st.session_state.comparison = compare_papers(store, get_embedder(), get_llm(), papers)
+                st.session_state.comparison = compare_papers(
+                    store, get_embedder(), get_llm(), papers
+                )
         except LLMError as error:
             st.error(str(error))
+
     if "comparison" in st.session_state:
         text, hits = st.session_state.comparison
         st.markdown(text)
@@ -146,18 +175,29 @@ with compare_tab:
 with eval_tab:
     st.write("Upload a JSON file of test questions. See `data/eval_example.json` for the format.")
     case_file = st.file_uploader("Test questions", type="json")
+
     if case_file and st.button("Run evaluation"):
         try:
             cases = json.loads(case_file.getvalue())
             with st.spinner("Evaluating..."):
-                st.session_state.evaluation = evaluate(cases, store, get_embedder(), get_llm())
+                st.session_state.evaluation = evaluate(
+                    cases, store, get_embedder(), get_llm()
+                )
         except (json.JSONDecodeError, KeyError, TypeError) as error:
             st.error(f"The test file is not in the expected format: {error}")
         except LLMError as error:
             st.error(str(error))
+
     rows = st.session_state.get("evaluation")
+
     if rows:
         left, right = st.columns(2)
-        left.metric("Retrieval hit rate", f"{sum(r['hit'] for r in rows) / len(rows):.0%}")
-        right.metric("Mean reciprocal rank", f"{sum(r['reciprocal_rank'] for r in rows) / len(rows):.2f}")
+        left.metric(
+            "Retrieval hit rate",
+            f"{sum(r['hit'] for r in rows) / len(rows):.0%}"
+        )
+        right.metric(
+            "Mean reciprocal rank",
+            f"{sum(r['reciprocal_rank'] for r in rows) / len(rows):.2f}"
+        )
         st.dataframe(rows)
